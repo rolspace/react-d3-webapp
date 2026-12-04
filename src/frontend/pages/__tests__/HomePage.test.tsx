@@ -39,10 +39,10 @@ describe('HomePage', () => {
     vi.restoreAllMocks()
   })
 
-  it('HomePage_Renders_FourCardsWithExpectedTitles', () => {
+  it('HomePage_Renders_FiveCardsWithExpectedTitles', () => {
     const { container } = renderPage()
 
-    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(4)
+    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(5)
     for (const { title } of homeCards) {
       expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
     }
@@ -67,6 +67,14 @@ describe('HomePage', () => {
     expect(link.closest('h2')).not.toBeNull()
   })
 
+  it('HomePage_CommitScatterCard_LinksToScatterPage', () => {
+    renderPage()
+
+    const link = screen.getByRole('link', { name: 'Commit Size Scatter' })
+    expect(link).toHaveAttribute('href', '/graphs/repo-commit-scatter')
+    expect(link.closest('h2')).not.toBeNull()
+  })
+
   it('HomePage_OneChartThrows_OtherCardsStillRendered', () => {
     mockState.throwFor = 'Changed Files'
 
@@ -75,8 +83,8 @@ describe('HomePage', () => {
     const alerts = screen.getAllByRole('alert')
     expect(alerts).toHaveLength(1)
     expect(alerts[0]).toHaveTextContent('Chart unavailable')
-    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(4)
-    expect(screen.getAllByRole('img')).toHaveLength(3)
+    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(5)
+    expect(screen.getAllByRole('img')).toHaveLength(4)
     for (const { title } of homeCards) {
       expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
     }

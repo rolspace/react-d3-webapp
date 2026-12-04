@@ -6,6 +6,20 @@ export const CHART_WIDTH = 800
 export const CHART_HEIGHT = 500
 export const CHART_MARGINS: ChartMargins = { top: 40, right: 40, bottom: 40, left: 40 }
 
+export const MIN_CHART_WIDTH = 320
+export const NARROW_BREAKPOINT = 600
+export const NARROW_CHART_HEIGHT = 320
+
+export const chartHeightFor = (width: number): number =>
+  width < NARROW_BREAKPOINT ? NARROW_CHART_HEIGHT : CHART_HEIGHT
+
+/** [0, 1, 10, 100, ...] clipped to the domain. Falls back to the domain ends if fewer than 2 remain. */
+export function logTickValues([lo, hi]: [number, number]): number[] {
+  const maxExp = hi > 0 ? Math.ceil(Math.log10(hi)) : 0
+  const ticks = [0, ...d3.range(0, maxExp + 1).map((e) => 10 ** e)].filter((t) => t >= lo && t <= hi)
+  return ticks.length >= 2 ? ticks : [lo, hi]
+}
+
 const AXIS_LABEL_FONT_SIZE = '0.813rem'
 const X_LABEL_OFFSET = 35
 const Y_LABEL_OFFSET = 50

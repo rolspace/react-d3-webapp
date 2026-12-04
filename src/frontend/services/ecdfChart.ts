@@ -1,7 +1,11 @@
 import * as d3 from 'd3'
 import { BinScale, LOG_OFFSET } from '../utils/binning'
 import { Ecdf } from '../utils/ecdf'
-import { CHART_HEIGHT, CHART_MARGINS, CHART_WIDTH, ChartFrame, createChartFrame, drawXAxis, drawYAxis } from './chartScaffold'
+import {
+  CHART_HEIGHT, CHART_MARGINS, CHART_WIDTH, ChartFrame, createChartFrame, drawXAxis, drawYAxis, logTickValues,
+} from './chartScaffold'
+
+export { logTickValues } from './chartScaffold'
 
 export interface EcdfSeries {
   key: 'additions' | 'deletions' | 'changedFiles'
@@ -30,13 +34,6 @@ export const REFERENCE_QUANTILES = [
 
 const innerWidth = CHART_WIDTH - CHART_MARGINS.left - CHART_MARGINS.right
 const innerHeight = CHART_HEIGHT - CHART_MARGINS.top - CHART_MARGINS.bottom
-
-/** [0, 1, 10, 100, ...] clipped to the domain. Falls back to the domain ends if fewer than 2 remain. */
-export function logTickValues([lo, hi]: [number, number]): number[] {
-  const maxExp = hi > 0 ? Math.ceil(Math.log10(hi)) : 0
-  const ticks = [0, ...d3.range(0, maxExp + 1).map((e) => 10 ** e)].filter((t) => t >= lo && t <= hi)
-  return ticks.length >= 2 ? ticks : [lo, hi]
-}
 
 /** Pure. Returns null when no series has data. */
 export function createEcdfLayout(series: EcdfSeries[], scale: BinScale): EcdfLayout | null {
