@@ -6,6 +6,7 @@ import Login from '../pages/Login'
 import BarGraphAddsDeletes from './BarGraphAddsDeletes'
 import BarGraphChangedFiles from './BarGraphChangedFiles'
 import CommitSummaryStats from './CommitSummaryStats'
+import CommitSizeScatter from './CommitSizeScatter'
 import CommitsPerWeek from './CommitsPerWeek'
 import EcdfCommitSize from './EcdfCommitSize'
 import HomePage from '../pages/HomePage'
@@ -16,6 +17,7 @@ const AppRouter: React.FC = () => {
   const CommitSize = GraphPage(RepoCommits, EcdfCommitSize)
   const CommitsWeekly = GraphPage(RepoCommits, CommitsPerWeek)
   const CommitSummary = GraphPage(RepoCommits, CommitSummaryStats)
+  const CommitScatter = GraphPage(RepoCommits, CommitSizeScatter)
 
   return (
     <Routes>
@@ -65,6 +67,14 @@ const AppRouter: React.FC = () => {
         element={
           <RequireAuth>
             <CommitSummary />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/graphs/repo-commit-scatter"
+        element={
+          <RequireAuth>
+            <CommitScatter />
           </RequireAuth>
         }
       />
