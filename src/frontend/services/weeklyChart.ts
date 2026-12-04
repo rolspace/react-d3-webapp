@@ -1,10 +1,10 @@
 import * as d3 from 'd3'
 import { WeekBucket } from '../utils/weekly'
-import { CHART_HEIGHT, CHART_MARGINS, ChartFrame, createChartFrame, drawXAxis, drawYAxis } from './chartScaffold'
+import {
+  CHART_MARGINS, ChartFrame, chartHeightFor, createChartFrame, drawXAxis, drawYAxis, MIN_CHART_WIDTH,
+} from './chartScaffold'
 
-export const MIN_CHART_WIDTH = 320
-export const NARROW_BREAKPOINT = 600
-export const NARROW_CHART_HEIGHT = 320
+export { chartHeightFor, MIN_CHART_WIDTH, NARROW_BREAKPOINT, NARROW_CHART_HEIGHT } from './chartScaffold'
 export const MIN_X_TICK_SPACING = 80 // px between x labels
 export const MAX_BAR_WIDTH = 48
 const BAR_FILL_RATIO = 0.8
@@ -28,9 +28,6 @@ export interface WeeklyLayout {
   yTicks: number[]
   multiYear: boolean
 }
-
-export const chartHeightFor = (width: number): number =>
-  width < NARROW_BREAKPOINT ? NARROW_CHART_HEIGHT : CHART_HEIGHT
 
 /** Keeps every k-th week so that labels are at least MIN_X_TICK_SPACING apart. Always keeps the first week. */
 export function weekTickValues(weekStarts: Date[], innerWidth: number): Date[] {
