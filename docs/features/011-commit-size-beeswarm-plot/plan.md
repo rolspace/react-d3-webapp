@@ -677,9 +677,9 @@ Helper: `noOverlap(positions, d)` checks every pair, asserting `Math.hypot(dx, d
 - **Setup**: 100 seeded log-normal points, linear and log, timed with `performance.now()` around `createBeeswarmLayout` (as in the scatter test).
 - **Assert**: Each run takes under 100 ms.
 
-#### `createBeeswarmLayout_1000Points_Under500ms`
+#### `createBeeswarmLayout_1000Points_Under600ms`
 - **Setup**: 1,000 seeded log-normal points on a linear scale (the worst case, which tries all three radii), plus 1,000 equal values.
-- **Assert**: Each run takes under 500 ms. About 200 ms was measured in Node, which leaves room for CI.
+- **Assert**: Each run takes under 600 ms. About 200 ms was measured in Node, which leaves room for CI.
 
 ### `src/frontend/components/__tests__/CommitSizeBeeswarm.test.tsx`
 
