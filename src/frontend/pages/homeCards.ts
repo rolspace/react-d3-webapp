@@ -11,4 +11,5 @@ export const homeCards: HomeCardConfig[] = [
   { id: 'summary-stats', title: 'Summary Stats', to: '/graphs/repo-summary' },
   { id: 'commits-per-week', title: 'Commits per Week', to: '/graphs/repo-commits-per-week' },
   { id: 'commit-scatter', title: 'Commit Size Scatter', to: '/graphs/repo-commit-scatter' },
+  { id: 'commit-beeswarm', title: 'Commit Size Beeswarm', to: '/graphs/repo-commit-beeswarm' },
 ]

@@ -25,9 +25,9 @@ export interface ScatterData {
   skippedCount: number
 }
 
-const isCount = (v: unknown): v is number => isFiniteNumber(v) && v >= 0
+export const isCount = (v: unknown): v is number => isFiniteNumber(v) && v >= 0
 
-const parseDate = (v: unknown): Date | null => {
+export const parseDate = (v: unknown): Date | null => {
   if (typeof v !== 'string') {
     return null
   }
@@ -59,7 +59,7 @@ export function toScatterPoints(commits: ReadonlyArray<CommitRow>): ScatterData 
 }
 
 const formatCount = d3.format(',')
-const formatDate = d3.utcFormat('%b %-d, %Y') // UTC, matching CommitsPerWeek
+export const formatDate = d3.utcFormat('%b %-d, %Y') // UTC, matching CommitsPerWeek
 
 export interface TooltipContent {
   title: string

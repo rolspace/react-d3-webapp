@@ -20,6 +20,10 @@ export function logTickValues([lo, hi]: [number, number]): number[] {
   return ticks.length >= 2 ? ticks : [lo, hi]
 }
 
+/** Integers below 1,000 with separators; SI suffix above ("12k") so labels fit at 360 px. */
+export const formatCountTick = (v: number): string =>
+  v >= 1000 ? d3.format('~s')(v) : d3.format(',')(v)
+
 const AXIS_LABEL_FONT_SIZE = '0.813rem'
 const X_LABEL_OFFSET = 35
 const Y_LABEL_OFFSET = 50

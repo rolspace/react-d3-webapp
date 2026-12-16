@@ -2,9 +2,11 @@ import * as d3 from 'd3'
 import { BinScale, LOG_OFFSET } from '../utils/binning'
 import { ScatterPoint } from '../utils/scatter'
 import {
-  chartHeightFor, ChartFrame, ChartMargins, createChartFrame, drawXAxis, drawYAxis,
+  chartHeightFor, ChartFrame, ChartMargins, createChartFrame, drawXAxis, drawYAxis, formatCountTick,
   logTickValues, MIN_CHART_WIDTH, NARROW_BREAKPOINT,
 } from './chartScaffold'
+
+export { formatCountTick } from './chartScaffold'
 
 // Wider left margin than CHART_MARGINS so labels such as "12,000" fit.
 export const SCATTER_MARGINS: ChartMargins = { top: 24, right: 24, bottom: 48, left: 64 }
@@ -34,10 +36,6 @@ export interface ScatterLayout {
   yTicks: number[]
   maxFiles: number
 }
-
-/** Integers below 1,000 with separators; SI suffix above ("12k") so labels fit at 360 px. */
-export const formatCountTick = (v: number): string =>
-  v >= 1000 ? d3.format('~s')(v) : d3.format(',')(v)
 
 /** Pure. Returns null when there are no points. */
 export function createScatterLayout(
