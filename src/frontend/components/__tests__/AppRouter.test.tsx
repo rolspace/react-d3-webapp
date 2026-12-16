@@ -50,7 +50,7 @@ describe('AppRouter', () => {
 
     const { container } = renderAt('/')
 
-    await waitFor(() => expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(5))
+    await waitFor(() => expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(6))
     expect(screen.getByRole('heading', { name: 'Adds / Deletes', level: 2 })).toBeInTheDocument()
   })
 
@@ -89,6 +89,25 @@ describe('AppRouter', () => {
 
     expect(await screen.findByRole('group', { name: /scatter plot of lines added versus lines deleted/i })).toBeInTheDocument()
     expect(container.querySelectorAll('circle.scatter-point')).toHaveLength(2)
+  })
+
+  it('AppRouter_BeeswarmPathAuthenticated_RendersBeeswarmPlot', async () => {
+    server.use(
+      http.get('http://localhost/api/user/me', () => HttpResponse.json({ login: 'octocat' })),
+      http.get(/\/api\/repo\//, () =>
+        HttpResponse.json({
+          commits: [
+            { oid: 'a'.repeat(40), date: '2024-01-08T10:00:00Z', additions: 10, deletions: 5, changedFiles: 2, author: 'octocat' },
+            { oid: 'b'.repeat(40), date: '2024-01-09T10:00:00Z', additions: 300, deletions: 40, changedFiles: 9, author: 'octocat' },
+          ],
+          hasNextPage: false,
+        })),
+    )
+
+    const { container } = renderAt('/graphs/repo-commit-beeswarm')
+
+    expect(await screen.findByRole('group', { name: /beeswarm plot of additions \+ deletions/i })).toBeInTheDocument()
+    expect(container.querySelectorAll('circle.beeswarm-dot')).toHaveLength(2)
   })
 
   it('AppRouter_RootPathUnauthenticated_RedirectsToLogin', async () => {

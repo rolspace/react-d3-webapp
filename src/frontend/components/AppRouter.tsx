@@ -6,6 +6,7 @@ import Login from '../pages/Login'
 import BarGraphAddsDeletes from './BarGraphAddsDeletes'
 import BarGraphChangedFiles from './BarGraphChangedFiles'
 import CommitSummaryStats from './CommitSummaryStats'
+import CommitSizeBeeswarm from './CommitSizeBeeswarm'
 import CommitSizeScatter from './CommitSizeScatter'
 import CommitsPerWeek from './CommitsPerWeek'
 import EcdfCommitSize from './EcdfCommitSize'
@@ -18,6 +19,7 @@ const AppRouter: React.FC = () => {
   const CommitsWeekly = GraphPage(RepoCommits, CommitsPerWeek)
   const CommitSummary = GraphPage(RepoCommits, CommitSummaryStats)
   const CommitScatter = GraphPage(RepoCommits, CommitSizeScatter)
+  const CommitBeeswarm = GraphPage(RepoCommits, CommitSizeBeeswarm)
 
   return (
     <Routes>
@@ -75,6 +77,14 @@ const AppRouter: React.FC = () => {
         element={
           <RequireAuth>
             <CommitScatter />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/graphs/repo-commit-beeswarm"
+        element={
+          <RequireAuth>
+            <CommitBeeswarm />
           </RequireAuth>
         }
       />
