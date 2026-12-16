@@ -3,6 +3,8 @@ run-name: Run CI
 
 on:
   push:
+    branches:
+      - main
     paths-ignore:
       - '.claude/**'
       - 'docs/**'
