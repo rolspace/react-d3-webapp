@@ -13,9 +13,9 @@ Box plots and histograms summarise commit sizes but hide individual commits, esp
 #### Acceptance Criteria
 
 1. WHEN commits are loaded THEN the system SHALL draw one dot per commit positioned on a horizontal axis by the selected size metric.
-2. WHEN dots would overlap THEN the system SHALL offset them vertically using a collision-avoiding layout (`d3.forceSimulation` with `forceCollide`, run to completion before drawing) so no two dots overlap.
+2. WHEN dots would overlap THEN the system SHALL offset them vertically using a deterministic collision-avoiding layout, computed before drawing, that keeps each dot at its exact x position so no two dots overlap.
 3. WHEN the user selects a metric (additions, deletions, changed files or additions plus deletions) THEN the system SHALL redraw the plot for that metric.
-4. WHEN the user toggles a log x scale THEN the system SHALL redraw with a log axis, with zero values handled consistently with other charts.
+4. WHEN the plot first loads THEN the system SHALL use a log x scale, and WHEN the user toggles between log and linear THEN the system SHALL redraw with that axis, with zero values handled consistently with other charts.
 
 ### Requirement 2
 
@@ -52,7 +52,7 @@ Box plots and histograms summarise commit sizes but hide individual commits, esp
 - Commit links are built from the validated owner/repository and `oid`; tooltip text is rendered as text, never as HTML.
 
 ### Reliability
-- The layout is deterministic for the same input (fixed simulation seed or a deterministic algorithm) so tests and re-renders are stable.
+- The layout is deterministic for the same input so tests and re-renders are stable.
 - Null authors, dates and non-numeric values never throw.
 
 ### Usability
