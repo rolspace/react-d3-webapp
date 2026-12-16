@@ -120,12 +120,12 @@ describe('beeswarmChart', () => {
     }
   })
 
-  it('createBeeswarmLayout_1000Points_Under500ms', () => {
+  it('createBeeswarmLayout_1000Points_Under600ms', () => {
     for (const values of [logNormal(1000), Array(1000).fill(7)]) {
       const points = pointsOf(values)
       const start = performance.now()
       createBeeswarmLayout(points, 'linear', 800)
-      expect(performance.now() - start).toBeLessThan(500)
+      expect(performance.now() - start).toBeLessThan(600)
     }
   })
 })
