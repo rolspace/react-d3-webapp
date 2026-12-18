@@ -57,6 +57,7 @@ export function createScatterLayout(
   // and makes an all-equal dataset non-degenerate (Requirement 3.2, 3.3).
   const hi = maxValue === 0 ? 1 : maxValue * DOMAIN_PADDING
 
+  // prettier-ignore
   const make = (range: [number, number]): d3.ScaleContinuousNumeric<number, number> =>
     scale === 'log'
       ? d3.scaleSymlog().constant(LOG_OFFSET).domain([0, hi]).range(range)
@@ -65,6 +66,7 @@ export function createScatterLayout(
   const y = make([innerHeight, 0])
   const domain = x.domain() as [number, number]
 
+  // prettier-ignore
   const ticksFor = (scaleFn: d3.ScaleContinuousNumeric<number, number>, length: number) =>
     scale === 'log'
       ? logTickValues(domain)

@@ -70,6 +70,7 @@ export function createWeeklyLayout(weeks: WeekBucket[], width: number): WeeklyLa
   }
 }
 
+// prettier-ignore
 export const formatWeekTick = (multiYear: boolean) =>
   d3.utcFormat(multiYear ? '%b %-d \'%y' : '%b %-d')
 

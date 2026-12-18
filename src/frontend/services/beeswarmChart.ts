@@ -62,10 +62,12 @@ export function createBeeswarmLayout(
   // Same domain rules as the scatter plot: start at 0, 5% head-room, [0, 1] when all zero.
   const maxValue = d3.max(values) ?? 0
   const hi = maxValue === 0 ? 1 : maxValue * DOMAIN_PADDING
+  // prettier-ignore
   const x: d3.ScaleContinuousNumeric<number, number> = scale === 'log'
     ? d3.scaleSymlog().constant(LOG_OFFSET).domain([0, hi]).range([0, innerWidth])
     : d3.scaleLinear().domain([0, hi]).range([0, innerWidth]).nice()
   const domain = x.domain() as [number, number]
+  // prettier-ignore
   const ticks = scale === 'log'
     ? logTickValues(domain)
     : x.ticks(Math.max(2, Math.floor(innerWidth / MIN_TICK_SPACING))).filter(Number.isInteger)
