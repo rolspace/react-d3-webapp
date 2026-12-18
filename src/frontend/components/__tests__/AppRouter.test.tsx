@@ -1,45 +1,29 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { homeCards } from '../../pages/homeCards'
 import { CommitRow } from '../../types/commit.types'
+import {
+  commitRow, hex, repoHandler, setupApiServer, stubResizeObserver, unauthorizedUserHandler, userHandler,
+} from '../../utils/testUtils'
 import AppRouter from '../AppRouter'
 
-const server = setupServer()
+const server = setupApiServer()
 
 const TWO_COMMITS: CommitRow[] = [
-  { oid: 'a'.repeat(40), date: '2024-01-08T10:00:00Z', additions: 10, deletions: 5, changedFiles: 2, author: 'octocat' },
-  { oid: 'b'.repeat(40), date: '2024-01-09T10:00:00Z', additions: 300, deletions: 40, changedFiles: 9, author: 'octocat' },
+  commitRow({ oid: hex('a'), additions: 10, deletions: 5, changedFiles: 2 }),
+  commitRow({ oid: hex('b'), date: '2024-01-09T10:00:00Z', additions: 300, deletions: 40, changedFiles: 9 }),
 ]
 
-class ResizeObserverStub {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
-
-beforeAll(() => {
-  process.env.API_URL = 'http://localhost'
-  server.listen({ onUnhandledRequest: 'error' })
-})
-
 beforeEach(() => {
-  vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+  stubResizeObserver()
 })
 
 afterEach(() => {
   cleanup()
-  server.resetHandlers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-})
-
-afterAll(() => {
-  server.close()
-  delete process.env.API_URL
 })
 
 const renderAt = (path: string) =>
@@ -51,9 +35,7 @@ const renderAt = (path: string) =>
 
 describe('AppRouter', () => {
   it('AppRouter_RootPathAuthenticated_RendersHomePage', async () => {
-    server.use(
-      http.get('http://localhost/api/user/me', () => HttpResponse.json({ login: 'octocat' })),
-    )
+    server.use(userHandler())
 
     const { container } = renderAt('/')
 
@@ -84,10 +66,7 @@ describe('AppRouter', () => {
 
   for (const { name, path, find, marks } of graphRoutes) {
     it(name, async () => {
-      server.use(
-        http.get('http://localhost/api/user/me', () => HttpResponse.json({ login: 'octocat' })),
-        http.get(/\/api\/repo\//, () => HttpResponse.json({ commits: TWO_COMMITS, hasNextPage: false })),
-      )
+      server.use(userHandler(), repoHandler(TWO_COMMITS))
 
       const { container } = renderAt(path)
 
@@ -99,11 +78,7 @@ describe('AppRouter', () => {
   }
 
   it('AppRouter_RootPathUnauthenticated_RedirectsToLogin', async () => {
-    server.use(
-      http.get('http://localhost/api/user/me', () =>
-        HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
-      ),
-    )
+    server.use(unauthorizedUserHandler())
     const replaceSpy = vi.fn()
     vi.stubGlobal('location', { ...window.location, replace: replaceSpy })
 

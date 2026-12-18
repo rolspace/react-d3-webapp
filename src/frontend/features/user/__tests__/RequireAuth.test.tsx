@@ -1,35 +1,19 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { setupApiServer, unauthorizedUserHandler, userHandler } from '../../../utils/testUtils'
 import RequireAuth from '../RequireAuth'
 
-const server = setupServer()
-
-beforeAll(() => {
-  process.env.API_URL = 'http://localhost'
-  server.listen({ onUnhandledRequest: 'error' })
-})
+const server = setupApiServer()
 
 afterEach(() => {
   cleanup()
-  server.resetHandlers()
   vi.restoreAllMocks()
-})
-
-afterAll(() => {
-  server.close()
-  delete process.env.API_URL
 })
 
 describe('RequireAuth', () => {
   it('RequireAuth_SessionValid_RendersChildren', async () => {
-    server.use(
-      http.get('http://localhost/api/user/me', () =>
-        HttpResponse.json({ login: 'octocat' }),
-      ),
-    )
+    server.use(userHandler())
     const replaceSpy = vi.fn()
     vi.stubGlobal('location', { ...window.location, replace: replaceSpy })
 
@@ -46,11 +30,7 @@ describe('RequireAuth', () => {
   })
 
   it('RequireAuth_Unauthorized_RedirectsToLoginWithoutChildren', async () => {
-    server.use(
-      http.get('http://localhost/api/user/me', () =>
-        HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
-      ),
-    )
+    server.use(unauthorizedUserHandler())
     const replaceSpy = vi.fn()
     vi.stubGlobal('location', { ...window.location, replace: replaceSpy })
 
@@ -67,11 +47,7 @@ describe('RequireAuth', () => {
   })
 
   it('RequireAuth_UnauthorizedOnGraphPage_ReturnsToThatPageAfterLogin', async () => {
-    server.use(
-      http.get('http://localhost/api/user/me', () =>
-        HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
-      ),
-    )
+    server.use(unauthorizedUserHandler())
     const replaceSpy = vi.fn()
     vi.stubGlobal('location', {
       ...window.location,

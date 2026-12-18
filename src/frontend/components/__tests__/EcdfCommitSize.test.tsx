@@ -1,20 +1,19 @@
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { CommitRow } from '../../types/commit.types'
 import { Status } from '../../types/state.types'
-import { renderWithStores, resetStores } from '../../utils/testUtils'
+import {
+  commitRow, renderGraph, renderWithStores, repoHandler, resetStores, setupApiServer,
+} from '../../utils/testUtils'
 import { computeEcdf, ecdfQuantile } from '../../utils/ecdf'
 import { createEcdfLayout, EcdfSeries, renderEcdfChart } from '../../services/ecdfChart'
 import RepoCommits from '../../features/repo/RepoCommits'
 import EcdfCommitSize from '../EcdfCommitSize'
 
-const row = (oid: string, additions: number, deletions: number, changedFiles: number): CommitRow => ({
-  oid, date: null, additions, deletions, changedFiles, author: null,
-})
+const row = (oid: string, additions: number, deletions: number, changedFiles: number): CommitRow =>
+  commitRow({ oid, date: null, additions, deletions, changedFiles, author: null })
 
 // additions [10, 20, 20, 300], deletions [5, 5, 40, 0], changedFiles [1, 2, 3, 4]
 const rows: CommitRow[] = [
@@ -27,20 +26,10 @@ const rows: CommitRow[] = [
 const stepsFor = (container: HTMLElement, key: string) =>
   container.querySelectorAll(`[data-series="${key}"] circle.ecdf-step`)
 
-const renderChart = (commits: CommitRow[], props: { hasNextPage?: boolean; status?: Status } = {}) =>
-  render(
-    <EcdfCommitSize
-      commits={commits}
-      hasNextPage={props.hasNextPage ?? false}
-      status={props.status ?? Status.Success}
-    />,
-  )
+const renderChart = (commits: CommitRow[], props?: { hasNextPage?: boolean; status?: Status }) =>
+  renderGraph(EcdfCommitSize, commits, props)
 
 describe('EcdfCommitSize', () => {
-  beforeEach(() => {
-    process.env.API_URL = 'http://localhost'
-  })
-
   afterEach(() => {
     cleanup()
   })
@@ -192,23 +181,13 @@ describe('EcdfCommitSize', () => {
 })
 
 describe('RepoCommits with EcdfCommitSize', () => {
-  const server = setupServer(
-    http.get(/\/api\/repo\//, () => HttpResponse.json({ commits: rows, hasNextPage: true })),
-  )
-
-  beforeAll(() => {
-    process.env.API_URL = 'http://localhost'
-    server.listen()
-  })
-
-  afterAll(() => server.close())
+  setupApiServer(repoHandler(rows, true))
 
   beforeEach(() => {
     resetStores()
   })
 
   afterEach(() => {
-    server.resetHandlers()
     cleanup()
   })
 
