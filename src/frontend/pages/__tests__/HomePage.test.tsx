@@ -39,49 +39,31 @@ describe('HomePage', () => {
     vi.restoreAllMocks()
   })
 
-  it('HomePage_Renders_SixCardsWithExpectedTitles', () => {
+  it('HomePage_Renders_OneCardPerConfigWithExpectedTitles', () => {
     const { container } = renderPage()
 
-    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(6)
+    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(homeCards.length)
     for (const { title } of homeCards) {
       expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
     }
   })
 
-  it('HomePage_CommitsPerWeekCard_LinksToWeeklyChart', () => {
-    renderPage()
+  for (const { title, to } of homeCards) {
+    const testName = `HomePage_${title.replace(/\W/g, '')}Card_${to ? 'LinksToRoute' : 'HasNoLink'}`
 
-    expect(screen.getByRole('link', { name: 'Commits per Week' })).toHaveAttribute(
-      'href',
-      '/graphs/repo-commits-per-week',
-    )
-    expect(screen.getByRole('link', { name: 'Commits per Week' }).closest('h2')).not.toBeNull()
-    expect(screen.queryByRole('link', { name: 'Adds / Deletes' })).toBeNull()
-  })
+    it(testName, () => {
+      renderPage()
 
-  it('HomePage_SummaryStatsCard_LinksToSummaryPage', () => {
-    renderPage()
-
-    const link = screen.getByRole('link', { name: 'Summary Stats' })
-    expect(link).toHaveAttribute('href', '/graphs/repo-summary')
-    expect(link.closest('h2')).not.toBeNull()
-  })
-
-  it('HomePage_CommitScatterCard_LinksToScatterPage', () => {
-    renderPage()
-
-    const link = screen.getByRole('link', { name: 'Commit Size Scatter' })
-    expect(link).toHaveAttribute('href', '/graphs/repo-commit-scatter')
-    expect(link.closest('h2')).not.toBeNull()
-  })
-
-  it('HomePage_CommitBeeswarmCard_LinksToBeeswarmPage', () => {
-    renderPage()
-
-    const link = screen.getByRole('link', { name: 'Commit Size Beeswarm' })
-    expect(link).toHaveAttribute('href', '/graphs/repo-commit-beeswarm')
-    expect(link.closest('h2')).not.toBeNull()
-  })
+      const link = screen.queryByRole('link', { name: title })
+      if (to) {
+        expect(link).toHaveAttribute('href', to)
+        expect(link!.closest('h2')).not.toBeNull()
+      } else {
+        expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
+        expect(link).toBeNull()
+      }
+    })
+  }
 
   it('HomePage_OneChartThrows_OtherCardsStillRendered', () => {
     mockState.throwFor = 'Changed Files'
@@ -91,8 +73,9 @@ describe('HomePage', () => {
     const alerts = screen.getAllByRole('alert')
     expect(alerts).toHaveLength(1)
     expect(alerts[0]).toHaveTextContent('Chart unavailable')
-    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(6)
-    expect(screen.getAllByRole('img')).toHaveLength(5)
+    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(homeCards.length)
+    // Every card except the one that threw renders its chart.
+    expect(screen.getAllByRole('img')).toHaveLength(homeCards.length - 1)
     for (const { title } of homeCards) {
       expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
     }
