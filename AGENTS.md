@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Backend Layer
 - Express.js server with middleware for session management, logging, and error handling
 - Routes: OAuth flow (`/login`, `/auth/github/callback`) and repository data (`/api/repo/:owner/:repo`)
-- GraphQL queries to GitHub API stored in `lib/queries.ts`
+- GraphQL query to GitHub API defined in `routes/repo.ts`
 - Winston logger for structured logging
 - MSW for API mocking in tests
 - HTTPS support with self-signed certificates in development
