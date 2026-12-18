@@ -49,6 +49,7 @@ export function createEcdfLayout(series: EcdfSeries[], scale: BinScale): EcdfLay
     max = max + 1
   }
 
+  // prettier-ignore
   const x: d3.ScaleContinuousNumeric<number, number> = scale === 'log'
     ? d3.scaleSymlog().constant(LOG_OFFSET).domain([min, max]).range([0, innerWidth])
     : d3.scaleLinear().domain([min, max]).range([0, innerWidth]).nice()
