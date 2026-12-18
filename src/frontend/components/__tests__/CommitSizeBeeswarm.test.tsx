@@ -1,30 +1,17 @@
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import RepoCommits from '../../features/repo/RepoCommits'
 import { CommitRow } from '../../types/commit.types'
 import { Status } from '../../types/state.types'
-import { renderWithStores, resetStores } from '../../utils/testUtils'
+import {
+  commitRow as row, hex, renderGraph, renderWithStores, repoHandler, resetStores, setupApiServer,
+} from '../../utils/testUtils'
 import CommitSizeBeeswarm from '../CommitSizeBeeswarm'
 
-const server = setupServer()
-
-const row = (overrides: Partial<CommitRow> & { oid: string }): CommitRow => ({
-  date: '2024-01-08T10:00:00Z', additions: 1, deletions: 0, changedFiles: 1, author: 'octocat', ...overrides,
-})
-const hex = (c: string) => c.repeat(40)
-
-const renderChart = (commits: CommitRow[], props: { hasNextPage?: boolean; status?: Status } = {}) =>
-  render(
-    <CommitSizeBeeswarm
-      commits={commits}
-      hasNextPage={props.hasNextPage ?? false}
-      status={props.status ?? Status.Success}
-    />,
-  )
+const renderChart = (commits: CommitRow[], props?: { hasNextPage?: boolean; status?: Status }) =>
+  renderGraph(CommitSizeBeeswarm, commits, props)
 
 /** The focusable dot for a commit, found by the short oid in its accessible name. */
 const dotFor = (container: HTMLElement, oid: string) =>
@@ -39,10 +26,7 @@ const tickLabels = (container: HTMLElement) =>
 const dots = (container: HTMLElement) => Array.from(container.querySelectorAll('circle.beeswarm-dot'))
 
 describe('CommitSizeBeeswarm', () => {
-  beforeAll(() => {
-    process.env.API_URL = 'http://localhost'
-    server.listen({ onUnhandledRequest: 'error' })
-  })
+  const server = setupApiServer()
 
   beforeEach(() => {
     resetStores()
@@ -50,12 +34,6 @@ describe('CommitSizeBeeswarm', () => {
 
   afterEach(() => {
     cleanup()
-    server.resetHandlers()
-  })
-
-  afterAll(() => {
-    server.close()
-    delete process.env.API_URL
   })
 
   it('CommitSizeBeeswarm_Commits_RendersOneDotPerCommit', () => {
@@ -286,18 +264,12 @@ describe('CommitSizeBeeswarm', () => {
   })
 
   it('RepoCommits_BeeswarmRoute_FetchesAndRendersDots', async () => {
-    server.use(
-      http.get(/\/api\/repo\//, () =>
-        HttpResponse.json({
-          commits: [
-            row({ oid: hex('a'), additions: 1 }),
-            row({ oid: hex('b'), additions: 2 }),
-            row({ oid: hex('c'), additions: 3 }),
-            row({ oid: hex('d'), additions: 4 }),
-          ],
-          hasNextPage: true,
-        })),
-    )
+    server.use(repoHandler([
+      row({ oid: hex('a'), additions: 1 }),
+      row({ oid: hex('b'), additions: 2 }),
+      row({ oid: hex('c'), additions: 3 }),
+      row({ oid: hex('d'), additions: 4 }),
+    ], true))
 
     const { container } = renderWithStores(<RepoCommits graphComponent={CommitSizeBeeswarm} />, {
       repoInitialState: { status: Status.Idle, commits: [], error: null },

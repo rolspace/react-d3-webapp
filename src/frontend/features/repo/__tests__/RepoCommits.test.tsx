@@ -2,13 +2,12 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import BarGraphAddsDeletes from '../../../components/BarGraphAddsDeletes'
 import BarGraphChangedFiles from '../../../components/BarGraphChangedFiles'
 import { useRepoStore } from '../../../stores/repoStore'
 import { Status } from '../../../types/state.types'
-import { renderWithStores, resetStores } from '../../../utils/testUtils'
+import { renderWithStores, repoHandler, resetStores, setupApiServer } from '../../../utils/testUtils'
 import RepoCommits from '../RepoCommits'
 
 const rows = [
@@ -19,24 +18,17 @@ const rows = [
 
 let requestCount = 0
 
-const server = setupServer(
-  http.get(/\/api\/repo\//, () => {
-    requestCount += 1
-    return HttpResponse.json({ commits: rows, hasNextPage: false })
-  }),
-)
+const countingRepoHandler = http.get(/\/api\/repo\//, () => {
+  requestCount += 1
+  return HttpResponse.json({ commits: rows, hasNextPage: false })
+})
 
 const barRects = (container: HTMLElement) => container.querySelectorAll('svg rect')
 const firstXTick = (container: HTMLElement) =>
   container.querySelector('.axis--x .tick text')?.textContent
 
 describe('RepoCommits', () => {
-  beforeAll(() => {
-    process.env.API_URL = 'http://localhost'
-    server.listen()
-  })
-
-  afterAll(() => server.close())
+  const server = setupApiServer(countingRepoHandler)
 
   beforeEach(() => {
     requestCount = 0
@@ -44,7 +36,6 @@ describe('RepoCommits', () => {
   })
 
   afterEach(() => {
-    server.resetHandlers()
     cleanup()
   })
 
@@ -122,7 +113,7 @@ describe('RepoCommits', () => {
   })
 
   it('RepoCommits_EmptyCommits_RendersEmptyGraphWithoutControls', async () => {
-    server.use(http.get(/\/api\/repo\//, () => HttpResponse.json({ commits: [], hasNextPage: false })))
+    server.use(repoHandler([]))
     const { container } = renderWithStores(
       <RepoCommits graphComponent={BarGraphAddsDeletes} />,
     )

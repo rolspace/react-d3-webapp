@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommitRow } from '../../types/commit.types'
 import { Status } from '../../types/state.types'
-import { renderWithStores, resetStores } from '../../utils/testUtils'
+import {
+  commitRow, renderGraph, renderWithStores, repoHandler, resetStores, setupApiServer,
+} from '../../utils/testUtils'
 import { groupCommitsByWeek } from '../../utils/weekly'
 import { CHART_MARGINS, CHART_WIDTH } from '../../services/chartScaffold'
 import { createWeeklyLayout, renderWeeklyChart } from '../../services/weeklyChart'
@@ -16,9 +16,8 @@ import CommitsPerWeek from '../CommitsPerWeek'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const DAY_MS = 24 * 3600 * 1000
 
-const row = (oid: string, date: string | null): CommitRow => ({
-  oid, date, additions: 1, deletions: 1, changedFiles: 1, author: null,
-})
+const row = (oid: string, date: string | null): CommitRow =>
+  commitRow({ oid, date, additions: 1, deletions: 1, author: null })
 
 // Weeks of 2024-01-08, 01-15, 01-22, 01-29 hold 2, 0, 0, 1 commits. One commit is undated.
 const rows: CommitRow[] = [
@@ -28,22 +27,12 @@ const rows: CommitRow[] = [
   row('d', null),
 ]
 
-const renderChart = (commits: CommitRow[], props: { hasNextPage?: boolean; status?: Status } = {}) =>
-  render(
-    <CommitsPerWeek
-      commits={commits}
-      hasNextPage={props.hasNextPage ?? false}
-      status={props.status ?? Status.Success}
-    />,
-  )
+const renderChart = (commits: CommitRow[], props?: { hasNextPage?: boolean; status?: Status }) =>
+  renderGraph(CommitsPerWeek, commits, props)
 
 const bars = (container: HTMLElement) => container.querySelectorAll('rect.weekly-bar')
 
 describe('CommitsPerWeek', () => {
-  beforeEach(() => {
-    process.env.API_URL = 'http://localhost'
-  })
-
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
@@ -190,23 +179,13 @@ describe('CommitsPerWeek', () => {
 })
 
 describe('RepoCommits with CommitsPerWeek', () => {
-  const server = setupServer(
-    http.get(/\/api\/repo\//, () => HttpResponse.json({ commits: rows, hasNextPage: true })),
-  )
-
-  beforeAll(() => {
-    process.env.API_URL = 'http://localhost'
-    server.listen()
-  })
-
-  afterAll(() => server.close())
+  setupApiServer(repoHandler(rows, true))
 
   beforeEach(() => {
     resetStores()
   })
 
   afterEach(() => {
-    server.resetHandlers()
     cleanup()
   })
 

@@ -1,34 +1,20 @@
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { CommitRow } from '../../types/commit.types'
 import { Status } from '../../types/state.types'
-import { resetStores } from '../../utils/testUtils'
+import { repoHandler, resetStores, setupApiServer } from '../../utils/testUtils'
 import { useRepoStore } from '../repoStore'
 
 const rowA: CommitRow = { oid: 'a1', date: '2023-04-21T18:23:50Z', additions: 5, deletions: 2, changedFiles: 1, author: 'author1' }
 const rowB: CommitRow = { oid: 'b2', date: null, additions: 9, deletions: 0, changedFiles: 3, author: null }
 
-const server = setupServer(
-  http.get(/\/api\/repo\//, () => HttpResponse.json({ commits: [rowA, rowB], hasNextPage: true })),
-)
-
 const fetchArgs = { owner: 'facebook', repository: 'react' }
 
 describe('repoStore', () => {
-  beforeAll(() => {
-    process.env.API_URL = 'http://localhost'
-    server.listen()
-  })
-
-  afterAll(() => server.close())
+  const server = setupApiServer(repoHandler([rowA, rowB], true))
 
   beforeEach(() => {
     resetStores()
-  })
-
-  afterEach(() => {
-    server.resetHandlers()
   })
 
   it('fetchRepo_SuccessResponse_StoresCommitsAndHasNextPage', async () => {

@@ -1,31 +1,18 @@
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import RepoCommits from '../../features/repo/RepoCommits'
 import { CommitRow } from '../../types/commit.types'
 import { Status } from '../../types/state.types'
-import { renderWithStores, resetStores } from '../../utils/testUtils'
+import {
+  commitRow as row, hex, renderGraph, renderWithStores, repoHandler, resetStores, setupApiServer,
+} from '../../utils/testUtils'
 import { POINT_OPACITY } from '../../services/scatterChart'
 import CommitSizeScatter from '../CommitSizeScatter'
 
-const server = setupServer()
-
-const row = (overrides: Partial<CommitRow> & { oid: string }): CommitRow => ({
-  date: '2024-01-08T10:00:00Z', additions: 1, deletions: 0, changedFiles: 1, author: 'octocat', ...overrides,
-})
-const hex = (c: string) => c.repeat(40)
-
-const renderChart = (commits: CommitRow[], props: { hasNextPage?: boolean; status?: Status } = {}) =>
-  render(
-    <CommitSizeScatter
-      commits={commits}
-      hasNextPage={props.hasNextPage ?? false}
-      status={props.status ?? Status.Success}
-    />,
-  )
+const renderChart = (commits: CommitRow[], props?: { hasNextPage?: boolean; status?: Status }) =>
+  renderGraph(CommitSizeScatter, commits, props)
 
 /** The focusable point for a commit, found by the short oid in its accessible name. */
 const pointFor = (container: HTMLElement, oid: string) =>
@@ -35,10 +22,7 @@ const pointFor = (container: HTMLElement, oid: string) =>
 const tooltip = () => screen.queryByRole('tooltip')
 
 describe('CommitSizeScatter', () => {
-  beforeAll(() => {
-    process.env.API_URL = 'http://localhost'
-    server.listen({ onUnhandledRequest: 'error' })
-  })
+  const server = setupApiServer()
 
   beforeEach(() => {
     resetStores()
@@ -46,12 +30,6 @@ describe('CommitSizeScatter', () => {
 
   afterEach(() => {
     cleanup()
-    server.resetHandlers()
-  })
-
-  afterAll(() => {
-    server.close()
-    delete process.env.API_URL
   })
 
   it('CommitSizeScatter_Commits_RendersOnePointPerCommit', () => {
@@ -245,18 +223,12 @@ describe('CommitSizeScatter', () => {
   })
 
   it('RepoCommits_ScatterRoute_FetchesAndRendersPoints', async () => {
-    server.use(
-      http.get(/\/api\/repo\//, () =>
-        HttpResponse.json({
-          commits: [
-            row({ oid: hex('a'), additions: 1 }),
-            row({ oid: hex('b'), additions: 2 }),
-            row({ oid: hex('c'), additions: 3 }),
-            row({ oid: hex('d'), additions: 4 }),
-          ],
-          hasNextPage: true,
-        })),
-    )
+    server.use(repoHandler([
+      row({ oid: hex('a'), additions: 1 }),
+      row({ oid: hex('b'), additions: 2 }),
+      row({ oid: hex('c'), additions: 3 }),
+      row({ oid: hex('d'), additions: 4 }),
+    ], true))
 
     const { container } = renderWithStores(<RepoCommits graphComponent={CommitSizeScatter} />, {
       repoInitialState: { status: Status.Idle, commits: [], error: null },

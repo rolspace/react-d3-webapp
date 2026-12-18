@@ -1,20 +1,14 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { stubResizeObserver } from '../../utils/testUtils'
 import PlaceholderChart from '../PlaceholderChart'
 
-const disconnect = vi.fn()
-
-class ResizeObserverStub {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = disconnect
-}
+let disconnect: ReturnType<typeof vi.fn>
 
 describe('PlaceholderChart', () => {
   beforeEach(() => {
-    disconnect.mockClear()
-    vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+    ({ disconnect } = stubResizeObserver())
   })
 
   afterEach(() => {
